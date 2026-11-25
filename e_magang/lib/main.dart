@@ -7,13 +7,43 @@ import 'api_service.dart';
 import 'login_page.dart';
 import 'dashboard_page.dart';
 import 'pembimbing_dashboard_page.dart';
-import 'notification_service.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
+  // Tangani error agar tidak muncul layar abu-abu di release mode
+  ErrorWidget.builder = (FlutterErrorDetails details) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.refresh_rounded, color: Color(0xFF10B981), size: 48),
+                const SizedBox(height: 16),
+                const Text(
+                  'Memuat Aplikasi...',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  details.exceptionAsString(),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 11, color: Colors.grey),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  };
+
   // Inisialisasi format tanggal bahasa Indonesia
   await initializeDateFormatting('id_ID', null);
   
@@ -79,45 +109,38 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> _handleDeepLink(Uri uri) async {
-    // Skema URI: magangapp://auth-callback?token=...&user_id=...&name=...&role=...
-    if (uri.scheme == 'magangapp' && uri.host == 'auth-callback') {
-      final token = uri.queryParameters['token'];
-      if (token != null && token.isNotEmpty) {
-        final role = uri.queryParameters['role'] ?? 'siswa';
-        final user = {
-          'id': int.tryParse(uri.queryParameters['user_id'] ?? '') ?? 0,
-          'name': uri.queryParameters['name'] ?? '',
-          'email': uri.queryParameters['email'] ?? '',
-          'role': role,
-        };
+    try {
+      // Skema URI: magangapp://auth-callback?token=...&user_id=...&name=...&role=...
+      if (uri.scheme == 'magangapp' && uri.host == 'auth-callback') {
+        final token = uri.queryParameters['token'];
+        if (token != null && token.isNotEmpty) {
+          final role = uri.queryParameters['role'] ?? 'siswa';
+          final user = {
+            'id': int.tryParse(uri.queryParameters['user_id'] ?? '') ?? 0,
+            'name': uri.queryParameters['name'] ?? '',
+            'email': uri.queryParameters['email'] ?? '',
+            'role': role,
+          };
 
-        // 1. Simpan Sanctum Token & data user ke penyimpanan lokal HP
-        await ApiService.saveAuthData(token, user);
+          // 1. Simpan Sanctum Token & data user ke penyimpanan lokal HP
+          await ApiService.saveAuthData(token, user);
 
-        // 2. Arahkan langsung ke Dashboard sesuai role tanpa login ulang
-        final targetPage = role == 'pembimbing'
-            ? const PembimbingDashboardPage()
-            : const DashboardPage();
+          // 2. Arahkan langsung ke Dashboard sesuai role tanpa login ulang
+          final targetPage = role == 'pembimbing'
+              ? const PembimbingDashboardPage()
+              : const DashboardPage();
 
-        if (navigatorKey.currentState != null) {
-          navigatorKey.currentState!.pushAndRemoveUntil(
-            MaterialPageRoute(builder: (context) => targetPage),
-            (route) => false,
-          );
-
-          // Tampilkan notifikasi in-app sukses login dari web
-          final currentContext = navigatorKey.currentContext;
-          if (currentContext != null) {
-            NotificationService.showInAppNotification(
-              currentContext,
-              title: 'Login Berhasil! 📱✨',
-              message: 'Selamat datang, ${user['name']}! Terhubung dari portal web.',
-              color: const Color(0xFF10B981),
-              icon: Icons.check_circle_rounded,
+          // Gunakan post frame callback agar transisi aman setelah context siap
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            navigatorKey.currentState?.pushAndRemoveUntil(
+              MaterialPageRoute(builder: (context) => targetPage),
+              (route) => false,
             );
-          }
+          });
         }
       }
+    } catch (e) {
+      debugPrint('DeepLink handling error: $e');
     }
   }
 
@@ -144,9 +167,7 @@ class _MyAppState extends State<MyApp> {
           secondary: darkSlate,
           surface: const Color(0xFFF0F9FF),
         ),
-        textTheme: GoogleFonts.plusJakartaSansTextTheme(
-          Theme.of(context).textTheme,
-        ),
+        textTheme: GoogleFonts.plusJakartaSansTextTheme(),
         appBarTheme: const AppBarTheme(
           backgroundColor: Colors.white,
           elevation: 0,

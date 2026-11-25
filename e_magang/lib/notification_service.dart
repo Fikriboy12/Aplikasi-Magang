@@ -115,7 +115,8 @@ class NotificationService {
     // Tambah ke storage dulu agar tercatat di list
     addNotification(title, message);
 
-    final overlay = Overlay.of(context);
+    final overlay = Overlay.maybeOf(context);
+    if (overlay == null) return;
     late OverlayEntry overlayEntry;
 
     overlayEntry = OverlayEntry(
