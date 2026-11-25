@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'api_service.dart';
 import 'notification_service.dart';
+import 'scan_qr_absensi_page.dart';
 
 class AbsensiPage extends StatefulWidget {
   const AbsensiPage({super.key});
@@ -211,6 +212,34 @@ class _AbsensiPageState extends State<AbsensiPage> {
             fontSize: 18,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Pindai QR Monitor',
+            icon: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: const Color(0xFF10B981).withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.qr_code_scanner_rounded, color: Color(0xFF10B981), size: 22),
+            ),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ScanQrAbsensiPage(
+                    defaultTipe: !_sudahAbsen ? 'masuk' : (_absenHariIni?['jam_keluar'] == null ? 'pulang' : 'auto'),
+                  ),
+                ),
+              ).then((updated) {
+                if (updated == true) {
+                  _fetchAbsensiData();
+                }
+              });
+            },
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(primaryColor)))
@@ -305,82 +334,187 @@ class _AbsensiPageState extends State<AbsensiPage> {
                           ],
                         ),
                       )
-                    ] else if (!_sudahAbsen) ...[
-                      // TAMPILAN ABSEN MASUK
-                      _buildAbsenFormCard(
-                        title: 'Absen Masuk',
-                        subtitle: 'Unggah foto selfie & tulis keterangan untuk memulai hari',
-                        buttonLabel: 'Kirim Absen Masuk',
-                        onPressed: _isSubmitting ? null : _submitAbsenMasuk,
-                        primaryColor: primaryColor,
-                        gradientStart: gradientStart,
-                        gradientEnd: gradientEnd,
-                        showKeterangan: true,
-                      )
-                    ] else if (_absenHariIni != null && _absenHariIni!['jam_keluar'] == null) ...[
-                      // TAMPILAN ABSEN PULANG
-                      _buildAbsenFormCard(
-                        title: 'Absen Pulang',
-                        subtitle: 'Sudah selesai magang hari ini? Silakan unggah foto selfie pulang',
-                        buttonLabel: 'Kirim Absen Pulang',
-                        onPressed: _isSubmitting ? null : _submitAbsenPulang,
-                        primaryColor: const Color(0xFFEF4444),
-                        gradientStart: const Color(0xFFF87171),
-                        gradientEnd: const Color(0xFFEF4444),
-                        showKeterangan: false,
-                        checkedInTime: _absenHariIni!['jam_masuk'],
-                      )
                     ] else ...[
-                      // SUDAH ABSEN MASUK & PULANG
-                      Container(
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFECFDF5),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xFFA7F3D0)),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF10B981).withOpacity(0.04),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            )
-                          ],
-                        ),
-                        child: Column(
-                          children: [
-                            const Icon(Icons.check_circle_rounded, color: Color(0xFF059669), size: 48),
-                            const SizedBox(height: 12),
-                            Text(
-                              'Absensi Hari Ini Lengkap',
-                              style: GoogleFonts.roboto(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: const Color(0xFF065F46),
-                              ),
+                      // TOMBOL SCAN QR MONITOR KANTOR (Fitur Utama Ala EdLink)
+                      if (!_sudahAbsen || (_absenHariIni != null && _absenHariIni!['jam_keluar'] == null))
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 20),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFF047857), Color(0xFF10B981)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
                             ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Anda sudah mengisi absen masuk dan absen pulang untuk hari ini. Terima kasih atas kerja kerasnya!',
-                              textAlign: TextAlign.center,
-                              style: GoogleFonts.roboto(
-                                fontSize: 13,
-                                color: const Color(0xFF047857),
-                                height: 1.5,
-                              ),
-                            ),
-                            if (_absenHariIni != null) ...[
-                              const SizedBox(height: 16),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                children: [
-                                  _buildAbsenTimeLabel('Masuk', _absenHariIni!['jam_masuk']),
-                                  _buildAbsenTimeLabel('Pulang', _absenHariIni!['jam_keluar']),
-                                ],
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF10B981).withOpacity(0.35),
+                                blurRadius: 15,
+                                offset: const Offset(0, 6),
                               )
-                            ]
-                          ],
+                            ],
+                          ),
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => ScanQrAbsensiPage(
+                                      defaultTipe: !_sudahAbsen
+                                          ? 'masuk'
+                                          : (_absenHariIni?['jam_keluar'] == null ? 'pulang' : 'auto'),
+                                    ),
+                                  ),
+                                ).then((updated) {
+                                  if (updated == true) {
+                                    _fetchAbsensiData();
+                                  }
+                                });
+                              },
+                              borderRadius: BorderRadius.circular(20),
+                              child: Padding(
+                                padding: const EdgeInsets.all(18),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withOpacity(0.2),
+                                        shape: BoxShape.circle,
+                                        border: Border.all(color: Colors.white.withOpacity(0.3), width: 1.5),
+                                      ),
+                                      child: const Icon(Icons.qr_code_scanner_rounded, color: Colors.white, size: 28),
+                                    ),
+                                    const SizedBox(width: 14),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Text(
+                                                'Pindai QR Monitor',
+                                                style: GoogleFonts.plusJakartaSans(
+                                                  fontSize: 15,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white.withOpacity(0.25),
+                                                  borderRadius: BorderRadius.circular(6),
+                                                ),
+                                                child: Text(
+                                                  'Instan ✨',
+                                                  style: GoogleFonts.plusJakartaSans(
+                                                    fontSize: 10,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Colors.white,
+                                                  ),
+                                                ),
+                                              )
+                                            ],
+                                          ),
+                                          const SizedBox(height: 3),
+                                          Text(
+                                            'Arahkan kamera ke layar portal kantor untuk presensi otomatis',
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 11,
+                                              color: Colors.white.withOpacity(0.9),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 16),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
-                      )
+
+                      if (!_sudahAbsen)
+                        // TAMPILAN ABSEN MASUK
+                        _buildAbsenFormCard(
+                          title: 'Absen Masuk',
+                          subtitle: 'Unggah foto selfie & tulis keterangan untuk memulai hari',
+                          buttonLabel: 'Kirim Absen Masuk',
+                          onPressed: _isSubmitting ? null : _submitAbsenMasuk,
+                          primaryColor: primaryColor,
+                          gradientStart: gradientStart,
+                          gradientEnd: gradientEnd,
+                          showKeterangan: true,
+                        )
+                      else if (_absenHariIni != null && _absenHariIni!['jam_keluar'] == null)
+                        // TAMPILAN ABSEN PULANG
+                        _buildAbsenFormCard(
+                          title: 'Absen Pulang',
+                          subtitle: 'Sudah selesai magang hari ini? Silakan unggah foto selfie pulang',
+                          buttonLabel: 'Kirim Absen Pulang',
+                          onPressed: _isSubmitting ? null : _submitAbsenPulang,
+                          primaryColor: const Color(0xFFEF4444),
+                          gradientStart: const Color(0xFFF87171),
+                          gradientEnd: const Color(0xFFEF4444),
+                          showKeterangan: false,
+                          checkedInTime: _absenHariIni!['jam_masuk'],
+                        )
+                      else
+                        // SUDAH ABSEN MASUK & PULANG
+                        Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFECFDF5),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: const Color(0xFFA7F3D0)),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF10B981).withOpacity(0.04),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              )
+                            ],
+                          ),
+                          child: Column(
+                            children: [
+                              const Icon(Icons.check_circle_rounded, color: Color(0xFF059669), size: 48),
+                              const SizedBox(height: 12),
+                              Text(
+                                'Absensi Hari Ini Lengkap',
+                                style: GoogleFonts.roboto(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: const Color(0xFF065F46),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Anda sudah mengisi absen masuk dan absen pulang untuk hari ini. Terima kasih atas kerja kerasnya!',
+                                textAlign: TextAlign.center,
+                                style: GoogleFonts.roboto(
+                                  fontSize: 13,
+                                  color: const Color(0xFF047857),
+                                  height: 1.5,
+                                ),
+                              ),
+                              if (_absenHariIni != null) ...[
+                                const SizedBox(height: 16),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                  children: [
+                                    _buildAbsenTimeLabel('Masuk', _absenHariIni!['jam_masuk']),
+                                    _buildAbsenTimeLabel('Pulang', _absenHariIni!['jam_keluar']),
+                                  ],
+                                )
+                              ]
+                            ],
+                          ),
+                        ),
                     ],
                     const SizedBox(height: 28),
 

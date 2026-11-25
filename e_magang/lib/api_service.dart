@@ -7,7 +7,7 @@ import 'package:http_parser/http_parser.dart';
 
 class ApiService {
   // Ubah ke IP lokal Anda jika menggunakan device fisik
-  static const String baseUrl = 'http://192.168.43.111:8000/api';
+  static const String baseUrl = 'http://192.168.43.101:8000/api';
 
   // Helper untuk mendapatkan URL dasar server (tanpa /api)
   static String getServerBase() {
@@ -262,6 +262,59 @@ class ApiService {
       return json.decode(response.body);
     } catch (e) {
       return {'status': 'error', 'message': 'Gagal absen pulang: $e'};
+    }
+  }
+
+  // 7b. POST SCAN QR ABSENSI
+  static Future<Map<String, dynamic>> scanQrAbsensi({
+    required String qrToken,
+    String? tipe,
+    String? keterangan,
+    String? lokasi,
+    String? filePath,
+    Uint8List? fileBytes,
+  }) async {
+    try {
+      final token = await getToken();
+      final uri = Uri.parse('$baseUrl/absensi/scan-qr');
+      final request = http.MultipartRequest('POST', uri);
+
+      request.headers['Accept'] = 'application/json';
+      if (token != null) {
+        request.headers['Authorization'] = 'Bearer $token';
+      }
+
+      request.fields['qr_token'] = qrToken;
+      if (tipe != null && tipe.isNotEmpty) {
+        request.fields['tipe'] = tipe;
+      }
+      if (keterangan != null && keterangan.isNotEmpty) {
+        request.fields['keterangan'] = keterangan;
+      }
+      if (lokasi != null && lokasi.isNotEmpty) {
+        request.fields['lokasi'] = lokasi;
+      }
+
+      if (fileBytes != null) {
+        request.files.add(http.MultipartFile.fromBytes(
+          'foto',
+          fileBytes,
+          filename: 'qr_selfie.jpg',
+          contentType: MediaType('image', 'jpeg'),
+        ));
+      } else if (filePath != null) {
+        request.files.add(await http.MultipartFile.fromPath(
+          'foto',
+          filePath,
+          contentType: MediaType('image', 'jpeg'),
+        ));
+      }
+
+      final streamedResponse = await request.send();
+      final response = await http.Response.fromStream(streamedResponse);
+      return json.decode(response.body);
+    } catch (e) {
+      return {'status': 'error', 'message': 'Gagal melakukan absensi QR: $e'};
     }
   }
 
