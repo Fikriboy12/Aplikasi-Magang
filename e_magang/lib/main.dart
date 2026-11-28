@@ -46,6 +46,27 @@ void main() async {
 
   // Inisialisasi format tanggal bahasa Indonesia
   await initializeDateFormatting('id_ID', null);
+
+  // 🚀 Tangkap Deep Link jika aplikasi dibuka dari kondisi mati (Cold Start)
+  try {
+    final appLinks = AppLinks();
+    final initialUri = await appLinks.getInitialLink();
+    if (initialUri != null && initialUri.scheme == 'magangapp' && initialUri.host == 'auth-callback') {
+      final token = initialUri.queryParameters['token'];
+      if (token != null && token.isNotEmpty) {
+        final role = initialUri.queryParameters['role'] ?? 'siswa';
+        final userMap = {
+          'id': int.tryParse(initialUri.queryParameters['user_id'] ?? '') ?? 0,
+          'name': initialUri.queryParameters['name'] ?? '',
+          'email': initialUri.queryParameters['email'] ?? '',
+          'role': role,
+        };
+        await ApiService.saveAuthData(token, userMap);
+      }
+    }
+  } catch (e) {
+    debugPrint('Cold start deep link error: $e');
+  }
   
   // Cek status login & role saat startup
   final token = await ApiService.getToken();

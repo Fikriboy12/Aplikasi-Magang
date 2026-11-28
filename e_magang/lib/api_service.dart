@@ -7,7 +7,7 @@ import 'package:http_parser/http_parser.dart';
 
 class ApiService {
   // Ubah ke IP lokal Anda jika menggunakan device fisik
-  static const String baseUrl = 'http://127.0.0.1:8000/api';
+  static const String baseUrl = 'http://192.168.43.101:8000/api';
 
   // Helper untuk mendapatkan URL dasar server (tanpa /api)
   static String getServerBase() {

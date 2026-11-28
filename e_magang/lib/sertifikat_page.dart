@@ -118,7 +118,7 @@ class _SertifikatPageState extends State<SertifikatPage> {
     if (_sertifikat == null || _sertifikat!['id'] == null) return;
 
     final int sertifikatId = _sertifikat!['id'];
-    final urlStr = 'http://127.0.0.1:8000/cetak-sertifikat/$sertifikatId';
+    final urlStr = '${ApiService.getServerBase()}/cetak-sertifikat/$sertifikatId';
     final url = Uri.parse(urlStr);
 
     try {
