@@ -7,8 +7,6 @@ import 'api_service.dart';
 import 'login_page.dart';
 import 'dashboard_page.dart';
 import 'pembimbing_dashboard_page.dart';
-import 'pembimbing_lapangan_dashboard_page.dart';
-import 'orang_tua_dashboard_page.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -55,13 +53,8 @@ void main() async {
   
   Widget homeWidget;
   if (token != null && user != null) {
-    final role = user['role'];
-    if (role == 'pembimbing') {
+    if (user['role'] == 'pembimbing') {
       homeWidget = const PembimbingDashboardPage();
-    } else if (role == 'pembimbing_lapangan') {
-      homeWidget = const PembimbingLapanganDashboardPage();
-    } else if (role == 'orang_tua') {
-      homeWidget = const OrangTuaDashboardPage();
     } else {
       homeWidget = const DashboardPage();
     }
@@ -133,16 +126,9 @@ class _MyAppState extends State<MyApp> {
           await ApiService.saveAuthData(token, user);
 
           // 2. Arahkan langsung ke Dashboard sesuai role tanpa login ulang
-          Widget targetPage;
-          if (role == 'pembimbing') {
-            targetPage = const PembimbingDashboardPage();
-          } else if (role == 'pembimbing_lapangan') {
-            targetPage = const PembimbingLapanganDashboardPage();
-          } else if (role == 'orang_tua') {
-            targetPage = const OrangTuaDashboardPage();
-          } else {
-            targetPage = const DashboardPage();
-          }
+          final targetPage = role == 'pembimbing'
+              ? const PembimbingDashboardPage()
+              : const DashboardPage();
 
           // Gunakan post frame callback agar transisi aman setelah context siap
           WidgetsBinding.instance.addPostFrameCallback((_) {
