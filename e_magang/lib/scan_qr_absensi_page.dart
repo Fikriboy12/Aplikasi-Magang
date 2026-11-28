@@ -277,46 +277,29 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage>
             },
           ),
 
-          // 2. Overlay & Dark Mask
+          // 2. Overlay & Viewfinder
           Positioned.fill(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final double scanSize = constraints.maxWidth * 0.72;
                 final double left = (constraints.maxWidth - scanSize) / 2;
                 final double top = (constraints.maxHeight - scanSize) / 2.3;
+                final Rect scanRect = Rect.fromLTWH(left, top, scanSize, scanSize);
 
                 return Stack(
                   children: [
-                    // Dark dim overlay with cutout
-                    ColorFiltered(
-                      colorFilter: ColorFilter.mode(
-                        Colors.black.withOpacity(0.65),
-                        BlendMode.srcOut,
-                      ),
-                      child: Stack(
-                        children: [
-                          Container(
-                            decoration: const BoxDecoration(
-                              color: Colors.transparent,
-                            ),
-                          ),
-                          Positioned(
-                            left: left,
-                            top: top,
-                            width: scanSize,
-                            height: scanSize,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Colors.black,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                            ),
-                          ),
-                        ],
+                    // Semi-transparent overlay with clear cutout for live camera preview
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: _QrCutoutOverlayPainter(
+                          cutoutRect: scanRect,
+                          borderRadius: 20.0,
+                          overlayColor: Colors.black.withOpacity(0.45),
+                        ),
                       ),
                     ),
 
-                    // Target Scanning Frame
+                    // Target Scanning Frame (Clean White Camera Frame)
                     Positioned(
                       left: left,
                       top: top,
@@ -326,31 +309,39 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage>
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: _primaryColor.withOpacity(0.45),
+                            color: Colors.white.withOpacity(0.7),
                             width: 1.5,
                           ),
                         ),
                         child: Stack(
                           children: [
-                            ..._buildCorners(_primaryColor),
+                            ..._buildCorners(Colors.white),
                             if (!_isAlreadyComplete)
                               AnimatedBuilder(
                                 animation: _animation,
                                 builder: (context, child) {
                                   return Positioned(
                                     top: scanSize * _animation.value,
-                                    left: 12,
-                                    right: 12,
+                                    left: 14,
+                                    right: 14,
                                     child: Container(
                                       height: 2.5,
                                       decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(2),
                                         gradient: LinearGradient(
                                           colors: [
-                                            _primaryColor.withOpacity(0.05),
-                                            _primaryColor,
-                                            _primaryColor.withOpacity(0.05),
+                                            Colors.white.withOpacity(0.0),
+                                            Colors.white,
+                                            Colors.white.withOpacity(0.0),
                                           ],
                                         ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.white.withOpacity(0.8),
+                                            blurRadius: 6,
+                                            spreadRadius: 1,
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   );
@@ -657,5 +648,53 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage>
         ),
       ),
     ];
+  }
+}
+
+/// Custom painter yang membuat lubang transparan di tengah untuk kamera,
+/// dan memberikan overlay gelap halus di luar area pemindaian.
+class _QrCutoutOverlayPainter extends CustomPainter {
+  final Rect cutoutRect;
+  final double borderRadius;
+  final Color overlayColor;
+
+  _QrCutoutOverlayPainter({
+    required this.cutoutRect,
+    required this.borderRadius,
+    required this.overlayColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // 1. Path seluruh layar
+    final backgroundPath = Path()
+      ..addRect(Rect.fromLTWH(0, 0, size.width, size.height));
+
+    // 2. Path area kotak pemindaian (cutout)
+    final cutoutPath = Path()
+      ..addRRect(RRect.fromRectAndRadius(
+        cutoutRect,
+        Radius.circular(borderRadius),
+      ));
+
+    // 3. Kurangkan cutout dari background sehingga bagian tengah 100% bolong/transparan
+    final overlayPath = Path.combine(
+      PathOperation.difference,
+      backgroundPath,
+      cutoutPath,
+    );
+
+    final paint = Paint()
+      ..color = overlayColor
+      ..style = PaintingStyle.fill;
+
+    canvas.drawPath(overlayPath, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _QrCutoutOverlayPainter oldDelegate) {
+    return oldDelegate.cutoutRect != cutoutRect ||
+        oldDelegate.borderRadius != borderRadius ||
+        oldDelegate.overlayColor != overlayColor;
   }
 }
