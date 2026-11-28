@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -27,6 +26,23 @@ class _AbsensiPageState extends State<AbsensiPage> {
   XFile? _selectedImage;
   Uint8List? _selectedImageBytes;
   final ImagePicker _picker = ImagePicker();
+
+  // Astro Net Design Tokens
+  static const Color _primaryColor = Color(0xFF0284C7);
+  static const Color _primaryDark = Color(0xFF0369A1);
+  static const Color _bgColor = Color(0xFFF8FAFC);
+  static const Color _surfaceColor = Color(0xFFFFFFFF);
+  static const Color _softTint = Color(0xFFF0F9FF);
+  static const Color _borderColor = Color(0xFFE2E8F0);
+  static const Color _inputBorder = Color(0xFFCBD5E1);
+  static const Color _textPrimary = Color(0xFF0F172A);
+  static const Color _textSecondary = Color(0xFF64748B);
+  static const Color _successText = Color(0xFF059669);
+  static const Color _successBg = Color(0xFFECFDF5);
+  static const Color _warningText = Color(0xFFD97706);
+  static const Color _warningBg = Color(0xFFFFFBEB);
+  static const Color _dangerText = Color(0xFFDC2626);
+  static const Color _dangerBg = Color(0xFFFEF2F2);
 
   @override
   void initState() {
@@ -60,7 +76,14 @@ class _AbsensiPageState extends State<AbsensiPage> {
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(res['message'] ?? 'Gagal memuat data absensi')),
+          SnackBar(
+            content: Text(
+              res['message'] ?? 'Gagal memuat data absensi',
+              style: GoogleFonts.plusJakartaSans(fontSize: 13),
+            ),
+            backgroundColor: _dangerText,
+            behavior: SnackBarBehavior.floating,
+          ),
         );
       }
       setState(() {
@@ -83,22 +106,45 @@ class _AbsensiPageState extends State<AbsensiPage> {
         });
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal mengambil gambar: $e')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Gagal mengambil gambar: $e',
+              style: GoogleFonts.plusJakartaSans(fontSize: 13),
+            ),
+            backgroundColor: _dangerText,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
   }
 
   Future<void> _submitAbsenMasuk() async {
     if (_selectedImage == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Foto bukti wajib diambil')),
+        SnackBar(
+          content: Text(
+            'Foto bukti wajib diambil',
+            style: GoogleFonts.plusJakartaSans(fontSize: 13),
+          ),
+          backgroundColor: _dangerText,
+          behavior: SnackBarBehavior.floating,
+        ),
       );
       return;
     }
     if (_keteranganController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Keterangan kehadiran wajib diisi')),
+        SnackBar(
+          content: Text(
+            'Keterangan kehadiran wajib diisi',
+            style: GoogleFonts.plusJakartaSans(fontSize: 13),
+          ),
+          backgroundColor: _dangerText,
+          behavior: SnackBarBehavior.floating,
+        ),
       );
       return;
     }
@@ -121,9 +167,9 @@ class _AbsensiPageState extends State<AbsensiPage> {
       if (mounted) {
         NotificationService.showInAppNotification(
           context,
-          title: 'Absensi Masuk Sukses! 💼',
+          title: 'Absensi Masuk Berhasil',
           message: 'Anda telah berhasil melakukan absen masuk hari ini.',
-          color: const Color(0xFF10B981),
+          color: _successText,
           icon: Icons.check_circle_rounded,
         );
       }
@@ -131,7 +177,14 @@ class _AbsensiPageState extends State<AbsensiPage> {
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(res['message'] ?? 'Gagal absen masuk')),
+          SnackBar(
+            content: Text(
+              res['message'] ?? 'Gagal absen masuk',
+              style: GoogleFonts.plusJakartaSans(fontSize: 13),
+            ),
+            backgroundColor: _dangerText,
+            behavior: SnackBarBehavior.floating,
+          ),
         );
       }
     }
@@ -140,13 +193,27 @@ class _AbsensiPageState extends State<AbsensiPage> {
   Future<void> _submitAbsenPulang() async {
     if (_selectedImage == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Foto bukti pulang wajib diambil')),
+        SnackBar(
+          content: Text(
+            'Foto bukti pulang wajib diambil',
+            style: GoogleFonts.plusJakartaSans(fontSize: 13),
+          ),
+          backgroundColor: _dangerText,
+          behavior: SnackBarBehavior.floating,
+        ),
       );
       return;
     }
     if (_absenHariIni == null || _absenHariIni!['id'] == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ID absensi tidak valid')),
+        SnackBar(
+          content: Text(
+            'ID absensi tidak valid',
+            style: GoogleFonts.plusJakartaSans(fontSize: 13),
+          ),
+          backgroundColor: _dangerText,
+          behavior: SnackBarBehavior.floating,
+        ),
       );
       return;
     }
@@ -169,9 +236,9 @@ class _AbsensiPageState extends State<AbsensiPage> {
       if (mounted) {
         NotificationService.showInAppNotification(
           context,
-          title: 'Absensi Pulang Sukses! 🏠',
-          message: 'Hati-hati di jalan, terima kasih atas pekerjaan hari ini.',
-          color: const Color(0xFF10B981),
+          title: 'Absensi Pulang Berhasil',
+          message: 'Terima kasih atas aktivitas magang Anda hari ini.',
+          color: _successText,
           icon: Icons.check_circle_rounded,
         );
       }
@@ -179,96 +246,123 @@ class _AbsensiPageState extends State<AbsensiPage> {
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(res['message'] ?? 'Gagal absen pulang')),
+          SnackBar(
+            content: Text(
+              res['message'] ?? 'Gagal absen pulang',
+              style: GoogleFonts.plusJakartaSans(fontSize: 13),
+            ),
+            backgroundColor: _dangerText,
+            behavior: SnackBarBehavior.floating,
+          ),
         );
       }
     }
   }
 
+  void _openQrScanner() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ScanQrAbsensiPage(
+          defaultTipe: !_sudahAbsen
+              ? 'masuk'
+              : (_absenHariIni?['jam_keluar'] == null ? 'pulang' : 'auto'),
+        ),
+      ),
+    ).then((updated) {
+      if (updated == true) {
+        _fetchAbsensiData();
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    const primaryColor = Color(0xFF3CB9E0); // Cyan Blue
-    const gradientStart = Color(0xFF4AC1E0);
-    const gradientEnd = Color(0xFF3CB9E0);
-    const accentColor = Color(0xFF0F172A); // Slate 900
-    const lightGrey = Color(0xFFF0F9FF); // Soft light blue/cyan background
-
-    final String formatTglHariIni = DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(DateTime.now());
+    final String formatTglHariIni =
+        DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(DateTime.now());
 
     return Scaffold(
-      backgroundColor: lightGrey,
+      backgroundColor: _bgColor,
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: Colors.white,
+        backgroundColor: _surfaceColor,
+        surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: primaryColor),
+          icon: const Icon(Icons.arrow_back_rounded, color: _textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           'Absensi Harian',
-          style: GoogleFonts.roboto(
-            fontWeight: FontWeight.bold,
-            color: accentColor,
-            fontSize: 18,
+          style: GoogleFonts.plusJakartaSans(
+            fontWeight: FontWeight.w600,
+            color: _textPrimary,
+            fontSize: 17,
           ),
         ),
         actions: [
           IconButton(
-            tooltip: 'Pindai QR Monitor',
+            tooltip: 'Pindai QR Presensi',
             icon: Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: const Color(0xFF10B981).withOpacity(0.1),
+              padding: const EdgeInsets.all(7),
+              decoration: const BoxDecoration(
+                color: _softTint,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.qr_code_scanner_rounded, color: Color(0xFF10B981), size: 22),
+              child: const Icon(
+                Icons.qr_code_scanner_rounded,
+                color: _primaryColor,
+                size: 20,
+              ),
             ),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => ScanQrAbsensiPage(
-                    defaultTipe: !_sudahAbsen ? 'masuk' : (_absenHariIni?['jam_keluar'] == null ? 'pulang' : 'auto'),
-                  ),
-                ),
-              ).then((updated) {
-                if (updated == true) {
-                  _fetchAbsensiData();
-                }
-              });
-            },
+            onPressed: _openQrScanner,
           ),
           const SizedBox(width: 8),
         ],
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, thickness: 1, color: _borderColor),
+        ),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(primaryColor)))
+          ? const Center(
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                valueColor: AlwaysStoppedAnimation<Color>(_primaryColor),
+              ),
+            )
           : RefreshIndicator(
               onRefresh: _fetchAbsensiData,
+              color: _primaryColor,
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Date card
+                    // Date Card
                     Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 14),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: primaryColor.withOpacity(0.2)),
-                        boxShadow: [
-                          BoxShadow(
-                            color: primaryColor.withOpacity(0.04),
-                            blurRadius: 8,
-                            offset: const Offset(0, 4),
-                          )
-                        ],
+                        color: _surfaceColor,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: _borderColor),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.today_rounded, color: primaryColor, size: 24),
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: _softTint,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(
+                              Icons.calendar_today_outlined,
+                              color: _primaryColor,
+                              size: 20,
+                            ),
+                          ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
@@ -276,19 +370,19 @@ class _AbsensiPageState extends State<AbsensiPage> {
                               children: [
                                 Text(
                                   'Hari Ini',
-                                  style: GoogleFonts.roboto(
-                                    fontSize: 11,
-                                    color: const Color(0xFF64748B),
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 11.5,
+                                    color: _textSecondary,
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   formatTglHariIni,
-                                  style: GoogleFonts.roboto(
+                                  style: GoogleFonts.plusJakartaSans(
                                     fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                    color: accentColor,
+                                    fontWeight: FontWeight.w700,
+                                    color: _textPrimary,
                                   ),
                                 ),
                               ],
@@ -297,141 +391,114 @@ class _AbsensiPageState extends State<AbsensiPage> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
 
                     // Absensi Control Card
                     if (_statusMagang.toLowerCase() != 'diterima') ...[
-                      // Belum Diterima warning
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFFBEB),
+                          color: _warningBg,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(color: const Color(0xFFFDE68A)),
                         ),
                         child: Column(
                           children: [
-                            const Icon(Icons.lock_clock_rounded, color: Color(0xFFD97706), size: 48),
+                            const Icon(
+                              Icons.lock_clock_rounded,
+                              color: _warningText,
+                              size: 42,
+                            ),
                             const SizedBox(height: 12),
                             Text(
                               'Akses Absensi Dikunci',
-                              style: GoogleFonts.roboto(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w700,
                                 color: const Color(0xFF92400E),
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 6),
                             Text(
                               'Status pendaftaran magang Anda belum DITERIMA oleh Admin. Absensi hanya dapat diakses setelah status Anda diterima.',
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.roboto(
-                                fontSize: 13,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 12.5,
                                 color: const Color(0xFFB45309),
                                 height: 1.5,
                               ),
                             ),
                           ],
                         ),
-                      )
+                      ),
                     ] else ...[
-                      // TOMBOL SCAN QR MONITOR KANTOR (Fitur Utama Ala EdLink)
-                      if (!_sudahAbsen || (_absenHariIni != null && _absenHariIni!['jam_keluar'] == null))
+                      // Banner Pindai QR Presensi
+                      if (!_sudahAbsen ||
+                          (_absenHariIni != null &&
+                              _absenHariIni!['jam_keluar'] == null))
                         Container(
-                          margin: const EdgeInsets.only(bottom: 20),
+                          margin: const EdgeInsets.only(bottom: 16),
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF047857), Color(0xFF10B981)],
+                              colors: [_primaryColor, _primaryDark],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
-                            borderRadius: BorderRadius.circular(20),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF10B981).withOpacity(0.35),
-                                blurRadius: 15,
-                                offset: const Offset(0, 6),
-                              )
-                            ],
+                            borderRadius: BorderRadius.circular(16),
                           ),
                           child: Material(
                             color: Colors.transparent,
                             child: InkWell(
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => ScanQrAbsensiPage(
-                                      defaultTipe: !_sudahAbsen
-                                          ? 'masuk'
-                                          : (_absenHariIni?['jam_keluar'] == null ? 'pulang' : 'auto'),
-                                    ),
-                                  ),
-                                ).then((updated) {
-                                  if (updated == true) {
-                                    _fetchAbsensiData();
-                                  }
-                                });
-                              },
-                              borderRadius: BorderRadius.circular(20),
+                              onTap: _openQrScanner,
+                              borderRadius: BorderRadius.circular(16),
                               child: Padding(
-                                padding: const EdgeInsets.all(18),
+                                padding: const EdgeInsets.all(16),
                                 child: Row(
                                   children: [
                                     Container(
-                                      padding: const EdgeInsets.all(12),
+                                      width: 44,
+                                      height: 44,
                                       decoration: BoxDecoration(
-                                        color: Colors.white.withOpacity(0.2),
-                                        shape: BoxShape.circle,
-                                        border: Border.all(color: Colors.white.withOpacity(0.3), width: 1.5),
+                                        color: Colors.white.withOpacity(0.18),
+                                        borderRadius: BorderRadius.circular(12),
                                       ),
-                                      child: const Icon(Icons.qr_code_scanner_rounded, color: Colors.white, size: 28),
+                                      child: const Icon(
+                                        Icons.qr_code_scanner_rounded,
+                                        color: Colors.white,
+                                        size: 24,
+                                      ),
                                     ),
                                     const SizedBox(width: 14),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
-                                          Row(
-                                            children: [
-                                              Text(
-                                                'Pindai QR Monitor',
-                                                style: GoogleFonts.plusJakartaSans(
-                                                  fontSize: 15,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Container(
-                                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                                decoration: BoxDecoration(
-                                                  color: Colors.white.withOpacity(0.25),
-                                                  borderRadius: BorderRadius.circular(6),
-                                                ),
-                                                child: Text(
-                                                  'Instan ✨',
-                                                  style: GoogleFonts.plusJakartaSans(
-                                                    fontSize: 10,
-                                                    fontWeight: FontWeight.bold,
-                                                    color: Colors.white,
-                                                  ),
-                                                ),
-                                              )
-                                            ],
-                                          ),
-                                          const SizedBox(height: 3),
                                           Text(
-                                            'Arahkan kamera ke layar portal kantor untuk presensi otomatis',
+                                            'Pindai QR Presensi',
                                             style: GoogleFonts.plusJakartaSans(
-                                              fontSize: 11,
-                                              color: Colors.white.withOpacity(0.9),
+                                              fontSize: 14.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            'Arahkan kamera ke QR Pembimbing untuk presensi otomatis',
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 11.5,
+                                              color:
+                                                  Colors.white.withOpacity(0.88),
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
-                                    const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 16),
+                                    const Icon(
+                                      Icons.chevron_right_rounded,
+                                      color: Colors.white,
+                                      size: 22,
+                                    ),
                                   ],
                                 ),
                               ),
@@ -440,106 +507,142 @@ class _AbsensiPageState extends State<AbsensiPage> {
                         ),
 
                       if (!_sudahAbsen)
-                        // TAMPILAN ABSEN MASUK
                         _buildAbsenFormCard(
                           title: 'Absen Masuk',
-                          subtitle: 'Unggah foto selfie & tulis keterangan untuk memulai hari',
+                          subtitle:
+                              'Ambil foto selfie langsung & tulis keterangan kehadiran hari ini',
                           buttonLabel: 'Kirim Absen Masuk',
+                          buttonColor: _primaryColor,
                           onPressed: _isSubmitting ? null : _submitAbsenMasuk,
-                          primaryColor: primaryColor,
-                          gradientStart: gradientStart,
-                          gradientEnd: gradientEnd,
                           showKeterangan: true,
                         )
-                      else if (_absenHariIni != null && _absenHariIni!['jam_keluar'] == null)
-                        // TAMPILAN ABSEN PULANG
+                      else if (_absenHariIni != null &&
+                          _absenHariIni!['jam_keluar'] == null)
                         _buildAbsenFormCard(
                           title: 'Absen Pulang',
-                          subtitle: 'Sudah selesai magang hari ini? Silakan unggah foto selfie pulang',
+                          subtitle:
+                              'Sudah selesai magang hari ini? Ambil foto selfie pulang',
                           buttonLabel: 'Kirim Absen Pulang',
+                          buttonColor: _dangerText,
                           onPressed: _isSubmitting ? null : _submitAbsenPulang,
-                          primaryColor: const Color(0xFFEF4444),
-                          gradientStart: const Color(0xFFF87171),
-                          gradientEnd: const Color(0xFFEF4444),
                           showKeterangan: false,
                           checkedInTime: _absenHariIni!['jam_masuk'],
                         )
                       else
-                        // SUDAH ABSEN MASUK & PULANG
                         Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFECFDF5),
+                            color: _surfaceColor,
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: const Color(0xFFA7F3D0)),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF10B981).withOpacity(0.04),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              )
-                            ],
+                            border: Border.all(color: _borderColor),
                           ),
                           child: Column(
                             children: [
-                              const Icon(Icons.check_circle_rounded, color: Color(0xFF059669), size: 48),
+                              Container(
+                                width: 52,
+                                height: 52,
+                                decoration: const BoxDecoration(
+                                  color: _successBg,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.check_circle_rounded,
+                                  color: _successText,
+                                  size: 28,
+                                ),
+                              ),
                               const SizedBox(height: 12),
                               Text(
                                 'Absensi Hari Ini Lengkap',
-                                style: GoogleFonts.roboto(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: const Color(0xFF065F46),
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: _textPrimary,
                                 ),
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: 6),
                               Text(
-                                'Anda sudah mengisi absen masuk dan absen pulang untuk hari ini. Terima kasih atas kerja kerasnya!',
+                                'Anda sudah melakukan absen masuk dan pulang untuk hari ini.',
                                 textAlign: TextAlign.center,
-                                style: GoogleFonts.roboto(
-                                  fontSize: 13,
-                                  color: const Color(0xFF047857),
-                                  height: 1.5,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12.5,
+                                  color: _textSecondary,
+                                  height: 1.45,
                                 ),
                               ),
                               if (_absenHariIni != null) ...[
                                 const SizedBox(height: 16),
+                                const Divider(
+                                    height: 1, color: Color(0xFFF1F5F9)),
+                                const SizedBox(height: 14),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
                                   children: [
-                                    _buildAbsenTimeLabel('Masuk', _absenHariIni!['jam_masuk']),
-                                    _buildAbsenTimeLabel('Pulang', _absenHariIni!['jam_keluar']),
+                                    Expanded(
+                                      child: _buildAbsenTimeLabel(
+                                          'Masuk', _absenHariIni!['jam_masuk']),
+                                    ),
+                                    Container(
+                                      width: 1,
+                                      height: 32,
+                                      color: _borderColor,
+                                    ),
+                                    Expanded(
+                                      child: _buildAbsenTimeLabel('Pulang',
+                                          _absenHariIni!['jam_keluar']),
+                                    ),
                                   ],
-                                )
-                              ]
+                                ),
+                              ],
                             ],
                           ),
                         ),
                     ],
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 24),
 
                     // Riwayat Section
                     Text(
                       'Riwayat Kehadiran',
-                      style: GoogleFonts.roboto(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: accentColor,
+                        fontWeight: FontWeight.w700,
+                        color: _textPrimary,
                       ),
                     ),
                     const SizedBox(height: 12),
 
                     if (_riwayat.isEmpty)
                       Container(
-                        padding: const EdgeInsets.symmetric(vertical: 40),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 36, horizontal: 20),
+                        decoration: BoxDecoration(
+                          color: _surfaceColor,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: _borderColor),
+                        ),
                         alignment: Alignment.center,
                         child: Column(
                           children: [
-                            Icon(Icons.folder_open_outlined, size: 48, color: primaryColor.withOpacity(0.4)),
+                            Container(
+                              width: 56,
+                              height: 56,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFF1F5F9),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.history_toggle_off_rounded,
+                                size: 28,
+                                color: _textSecondary,
+                              ),
+                            ),
                             const SizedBox(height: 12),
                             Text(
                               'Belum ada riwayat absensi',
-                              style: GoogleFonts.roboto(color: Colors.grey[600]),
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                color: _textPrimary,
+                              ),
                             ),
                           ],
                         ),
@@ -549,7 +652,8 @@ class _AbsensiPageState extends State<AbsensiPage> {
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: _riwayat.length,
-                        separatorBuilder: (context, index) => const SizedBox(height: 12),
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 10),
                         itemBuilder: (context, index) {
                           final item = _riwayat[index];
                           final dateStr = item['tgl_absen'] ?? '';
@@ -558,92 +662,90 @@ class _AbsensiPageState extends State<AbsensiPage> {
                           final status = item['status'] ?? 'Hadir';
                           final validasi = item['status_validasi'] ?? 'pending';
 
-                          // Format Date
                           String displayDate = dateStr;
                           try {
                             final parsedDate = DateTime.parse(dateStr);
-                            displayDate = DateFormat('dd MMM yyyy').format(parsedDate);
+                            displayDate = DateFormat('EEEE, dd MMM yyyy', 'id_ID')
+                                .format(parsedDate);
                           } catch (_) {}
 
                           return Container(
-                            padding: const EdgeInsets.all(16),
+                            padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: _surfaceColor,
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: primaryColor.withOpacity(0.15)),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: primaryColor.withOpacity(0.02),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 4),
-                                )
-                              ],
+                              border: Border.all(color: _borderColor),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      displayDate,
-                                      style: GoogleFonts.roboto(
-                                        fontWeight: FontWeight.bold,
-                                        color: accentColor,
-                                        fontSize: 14,
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        displayDate,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontWeight: FontWeight.w600,
+                                          color: _textPrimary,
+                                          fontSize: 13.5,
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Row(
-                                      children: [
-                                        Icon(Icons.login, size: 14, color: Colors.green[600]),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          checkIn,
-                                          style: GoogleFonts.roboto(fontSize: 12, color: Colors.grey[700]),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Icon(Icons.logout, size: 14, color: Colors.red[600]),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          checkOut,
-                                          style: GoogleFonts.roboto(fontSize: 12, color: Colors.grey[700]),
-                                        ),
-                                      ],
-                                    )
-                                  ],
+                                      const SizedBox(height: 6),
+                                      Row(
+                                        children: [
+                                          const Icon(Icons.login_rounded,
+                                              size: 14, color: _successText),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            checkIn.toString(),
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 12,
+                                              color: _textSecondary,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 14),
+                                          const Icon(Icons.logout_rounded,
+                                              size: 14, color: _dangerText),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            checkOut.toString(),
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 12,
+                                              color: _textSecondary,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: primaryColor.withOpacity(0.1),
-                                        borderRadius: BorderRadius.circular(6),
-                                      ),
-                                      child: Text(
-                                        status,
-                                        style: GoogleFonts.roboto(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.bold,
-                                          color: primaryColor,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
+                                    _buildStatusBadge(status.toString()),
+                                    const SizedBox(height: 5),
                                     Text(
-                                      validasi == 'approved' ? 'Valid' : (validasi == 'rejected' ? 'Ditolak' : 'Pending'),
-                                      style: GoogleFonts.roboto(
+                                      validasi == 'approved'
+                                          ? 'Valid'
+                                          : (validasi == 'rejected'
+                                              ? 'Ditolak'
+                                              : 'Menunggu'),
+                                      style: GoogleFonts.plusJakartaSans(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
                                         color: validasi == 'approved'
-                                            ? Colors.green[700]
-                                            : (validasi == 'rejected' ? Colors.red[700] : Colors.amber[800]),
+                                            ? _successText
+                                            : (validasi == 'rejected'
+                                                ? _dangerText
+                                                : _warningText),
                                       ),
-                                    )
+                                    ),
                                   ],
-                                )
+                                ),
                               ],
                             ),
                           );
@@ -656,24 +758,56 @@ class _AbsensiPageState extends State<AbsensiPage> {
     );
   }
 
-  Widget _buildAbsenTimeLabel(String title, String? time) {
+  Widget _buildStatusBadge(String status) {
+    final s = status.toLowerCase();
+    Color bg = _softTint;
+    Color text = _primaryColor;
+    if (s == 'hadir') {
+      bg = _successBg;
+      text = _successText;
+    } else if (s == 'terlambat' || s == 'izin' || s == 'sakit') {
+      bg = _warningBg;
+      text = _warningText;
+    } else if (s == 'alfa') {
+      bg = _dangerBg;
+      text = _dangerText;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        status,
+        style: GoogleFonts.plusJakartaSans(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: text,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAbsenTimeLabel(String title, dynamic time) {
     return Column(
       children: [
         Text(
           'Absen $title',
-          style: GoogleFonts.roboto(
-            fontSize: 11,
-            color: const Color(0xFF64748B),
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 11.5,
+            color: _textSecondary,
             fontWeight: FontWeight.w500,
           ),
         ),
         const SizedBox(height: 4),
         Text(
-          time ?? '-',
-          style: GoogleFonts.roboto(
+          (time ?? '-').toString(),
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: const Color(0xFF0F172A),
+            fontWeight: FontWeight.w700,
+            color: _textPrimary,
           ),
         ),
       ],
@@ -684,28 +818,17 @@ class _AbsensiPageState extends State<AbsensiPage> {
     required String title,
     required String subtitle,
     required String buttonLabel,
+    required Color buttonColor,
     required VoidCallback? onPressed,
-    required Color primaryColor,
-    required Color gradientStart,
-    required Color gradientEnd,
     required bool showKeterangan,
-    String? checkedInTime,
+    dynamic checkedInTime,
   }) {
-    final textSlate = const Color(0xFF334155);
-
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _surfaceColor,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: primaryColor.withOpacity(0.06),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          )
-        ],
-        border: Border.all(color: primaryColor.withOpacity(0.15)),
+        border: Border.all(color: _borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -715,130 +838,143 @@ class _AbsensiPageState extends State<AbsensiPage> {
             children: [
               Text(
                 title,
-                style: GoogleFonts.roboto(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: primaryColor,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: _textPrimary,
                 ),
               ),
               if (checkedInTime != null)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFECFDF5),
-                    borderRadius: BorderRadius.circular(6),
+                    color: _successBg,
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     'Masuk: $checkedInTime',
-                    style: GoogleFonts.roboto(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFF059669),
+                      fontWeight: FontWeight.w700,
+                      color: _successText,
                     ),
                   ),
-                )
+                ),
             ],
           ),
           const SizedBox(height: 4),
           Text(
             subtitle,
-            style: GoogleFonts.roboto(
-              fontSize: 12,
-              color: const Color(0xFF64748B),
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 12.5,
+              color: _textSecondary,
               height: 1.4,
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
 
-          // Foto Capture Box (Gaya Modern)
+          // Foto Capture Box
           InkWell(
             onTap: _isSubmitting ? null : _pickImage,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             child: Container(
-              height: 180,
+              height: 176,
               decoration: BoxDecoration(
-                color: const Color(0xFFF0F9FF),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: primaryColor.withOpacity(0.4)),
+                color: _softTint,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFF7DD3FC)),
               ),
               child: _selectedImageBytes != null
                   ? ClipRRect(
-                      borderRadius: BorderRadius.circular(11),
-                      child: Image.memory(_selectedImageBytes!, fit: BoxFit.cover),
+                      borderRadius: BorderRadius.circular(13),
+                      child: Image.memory(_selectedImageBytes!,
+                          fit: BoxFit.cover),
                     )
                   : Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.camera_enhance_rounded, size: 40, color: primaryColor),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Ambil Foto Selfie',
-                          style: GoogleFonts.roboto(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: textSlate,
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFE0F2FE),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.camera_alt_outlined,
+                            size: 24,
+                            color: _primaryColor,
                           ),
                         ),
+                        const SizedBox(height: 10),
                         Text(
-                          'Kamera HP',
-                          style: GoogleFonts.roboto(
-                            fontSize: 11,
-                            color: const Color(0xFF64748B),
+                          'Ambil Foto Selfie',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: _textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Ketuk untuk membuka kamera',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11.5,
+                            color: _textSecondary,
                           ),
                         ),
                       ],
                     ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
 
-          // Keterangan Input (jika Absen Masuk)
           if (showKeterangan) ...[
             TextFormField(
               controller: _keteranganController,
               enabled: !_isSubmitting,
+              maxLines: 2,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 13.5,
+                color: _textPrimary,
+              ),
               decoration: InputDecoration(
-                labelText: 'Keterangan Kehadiran',
-                hintText: 'Contoh: Hadir di Kantor, WFH, dll.',
-                labelStyle: GoogleFonts.roboto(color: const Color(0xFF64748B)),
-                prefixIcon: Icon(Icons.info_outline, color: primaryColor),
+                hintText: 'Tulis keterangan kehadiran (misal: Hadir di kantor)',
+                hintStyle: GoogleFonts.plusJakartaSans(
+                  fontSize: 13,
+                  color: const Color(0xFF94A3B8),
+                ),
+                filled: true,
+                fillColor: _bgColor,
+                contentPadding: const EdgeInsets.all(14),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: _inputBorder),
+                ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: primaryColor.withOpacity(0.2)),
+                  borderSide: const BorderSide(color: _inputBorder),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: primaryColor, width: 2),
+                  borderSide:
+                      const BorderSide(color: _primaryColor, width: 1.5),
                 ),
               ),
-              style: GoogleFonts.roboto(fontSize: 14),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 14),
           ],
 
-          // Submit Button dengan Gradient
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [gradientStart, gradientEnd],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: primaryColor.withOpacity(0.3),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                )
-              ],
-            ),
+          SizedBox(
+            height: 48,
             child: ElevatedButton(
               onPressed: onPressed,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                shadowColor: Colors.transparent,
-                padding: const EdgeInsets.symmetric(vertical: 14),
+                backgroundColor: buttonColor,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: buttonColor.withOpacity(0.55),
+                elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -848,15 +984,15 @@ class _AbsensiPageState extends State<AbsensiPage> {
                       height: 20,
                       width: 20,
                       child: CircularProgressIndicator(
-                        strokeWidth: 2,
+                        strokeWidth: 2.2,
                         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                       ),
                     )
                   : Text(
                       buttonLabel,
-                      style: GoogleFonts.roboto(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 14,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w600,
                         color: Colors.white,
                       ),
                     ),

@@ -19,6 +19,18 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
   bool _obscureNew = true;
   bool _obscureConfirm = true;
 
+  // Astro Net Design Tokens
+  static const Color _primaryColor = Color(0xFF0284C7);
+  static const Color _bgSubtle = Color(0xFFF8FAFC);
+  static const Color _surfaceColor = Color(0xFFFFFFFF);
+  static const Color _softTint = Color(0xFFF0F9FF);
+  static const Color _borderColor = Color(0xFFE2E8F0);
+  static const Color _inputBorder = Color(0xFFCBD5E1);
+  static const Color _textPrimary = Color(0xFF0F172A);
+  static const Color _textSecondary = Color(0xFF64748B);
+  static const Color _successColor = Color(0xFF059669);
+  static const Color _dangerColor = Color(0xFFDC2626);
+
   @override
   void dispose() {
     _oldPasswordController.dispose();
@@ -46,269 +58,298 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     if (res['status'] == 'success') {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Password berhasil diubah!')),
+          SnackBar(
+            content: Text(
+              'Kata sandi berhasil diubah!',
+              style: GoogleFonts.plusJakartaSans(fontSize: 13),
+            ),
+            backgroundColor: _successColor,
+            behavior: SnackBarBehavior.floating,
+          ),
         );
         Navigator.pop(context);
       }
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(res['message'] ?? 'Gagal mengubah password')),
+          SnackBar(
+            content: Text(
+              res['message'] ?? 'Gagal mengubah kata sandi',
+              style: GoogleFonts.plusJakartaSans(fontSize: 13),
+            ),
+            backgroundColor: _dangerColor,
+            behavior: SnackBarBehavior.floating,
+          ),
         );
       }
     }
   }
 
+  InputDecoration _passwordDecoration({
+    required IconData prefixIcon,
+    required String hint,
+    required bool obscure,
+    required VoidCallback onToggle,
+  }) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: GoogleFonts.plusJakartaSans(
+        fontSize: 13.5,
+        color: const Color(0xFF94A3B8),
+      ),
+      prefixIcon: Icon(prefixIcon, color: _textSecondary, size: 20),
+      suffixIcon: IconButton(
+        icon: Icon(
+          obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+          color: _textSecondary,
+          size: 20,
+        ),
+        onPressed: onToggle,
+      ),
+      filled: true,
+      fillColor: _bgSubtle,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: _inputBorder),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: _inputBorder),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: _primaryColor, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: _dangerColor),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: _dangerColor, width: 1.5),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    const primaryColor = Color(0xFF3CB9E0);
-    const accentColor = Color(0xFF0F172A);
-    const lightGrey = Color(0xFFF0F9FF);
-
     return Scaffold(
-      backgroundColor: lightGrey,
+      backgroundColor: _surfaceColor,
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: Colors.white,
+        backgroundColor: _surfaceColor,
+        surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: primaryColor),
+          icon: const Icon(Icons.arrow_back_rounded, color: _textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Ubah Password',
-          style: GoogleFonts.roboto(
-            fontWeight: FontWeight.bold,
-            color: accentColor,
-            fontSize: 18,
+          'Ubah Kata Sandi',
+          style: GoogleFonts.plusJakartaSans(
+            fontWeight: FontWeight.w600,
+            color: _textPrimary,
+            fontSize: 17,
           ),
+        ),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, thickness: 1, color: _borderColor),
         ),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(primaryColor)))
+          ? const Center(
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                valueColor: AlwaysStoppedAnimation<Color>(_primaryColor),
+              ),
+            )
           : SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
               child: Form(
                 key: _formKey,
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Lock icon decoration
-                    Center(
+                    // Info Banner
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
                       child: Container(
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: primaryColor.withOpacity(0.04),
-                              blurRadius: 15,
-                              spreadRadius: 2,
-                            )
+                        padding: const EdgeInsets.all(14),
+                        decoration: const BoxDecoration(
+                          color: _softTint,
+                          border: Border(
+                            left: BorderSide(color: _primaryColor, width: 4),
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.only(top: 1),
+                              child: Icon(
+                                Icons.shield_outlined,
+                                color: _primaryColor,
+                                size: 18,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                'Gunakan minimal 6 karakter kombinasi huruf dan angka agar akun Anda tetap aman.',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12.5,
+                                  color: const Color(0xFF334155),
+                                  height: 1.45,
+                                ),
+                              ),
+                            ),
                           ],
                         ),
-                        child: const Icon(
-                          Icons.lock_reset_rounded,
-                          size: 64,
-                          color: primaryColor,
-                        ),
                       ),
                     ),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 22),
 
-                    // Inputs Card
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: primaryColor.withOpacity(0.15)),
-                        boxShadow: [
-                          BoxShadow(
-                            color: primaryColor.withOpacity(0.02),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          )
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          // Password Lama
-                          Text(
-                            'Password Lama',
-                            style: GoogleFonts.roboto(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: accentColor,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          TextFormField(
-                            controller: _oldPasswordController,
-                            obscureText: _obscureOld,
-                            decoration: InputDecoration(
-                              prefixIcon: const Icon(Icons.lock_outline, color: primaryColor),
-                              suffixIcon: IconButton(
-                                icon: Icon(_obscureOld ? Icons.visibility_off : Icons.visibility, color: primaryColor),
-                                onPressed: () => setState(() => _obscureOld = !_obscureOld),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide(color: primaryColor.withOpacity(0.2)),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(color: primaryColor, width: 2),
-                              ),
-                              errorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(color: Colors.redAccent),
-                              ),
-                              focusedErrorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(color: Colors.redAccent, width: 2),
-                              ),
-                            ),
-                            validator: (val) => val == null || val.isEmpty ? 'Password lama tidak boleh kosong' : null,
-                            style: GoogleFonts.roboto(fontSize: 14),
-                          ),
-                          const SizedBox(height: 20),
-
-                          // Password Baru
-                          Text(
-                            'Password Baru',
-                            style: GoogleFonts.roboto(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: accentColor,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          TextFormField(
-                            controller: _newPasswordController,
-                            obscureText: _obscureNew,
-                            decoration: InputDecoration(
-                              prefixIcon: const Icon(Icons.vpn_key_outlined, color: primaryColor),
-                              suffixIcon: IconButton(
-                                icon: Icon(_obscureNew ? Icons.visibility_off : Icons.visibility, color: primaryColor),
-                                onPressed: () => setState(() => _obscureNew = !_obscureNew),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide(color: primaryColor.withOpacity(0.2)),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(color: primaryColor, width: 2),
-                              ),
-                              errorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(color: Colors.redAccent),
-                              ),
-                              focusedErrorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(color: Colors.redAccent, width: 2),
-                              ),
-                            ),
-                            validator: (val) {
-                              if (val == null || val.isEmpty) return 'Password baru tidak boleh kosong';
-                              if (val.length < 6) return 'Password baru minimal 6 karakter';
-                              return null;
-                            },
-                            style: GoogleFonts.roboto(fontSize: 14),
-                          ),
-                          const SizedBox(height: 20),
-
-                          // Konfirmasi Password Baru
-                          Text(
-                            'Konfirmasi Password Baru',
-                            style: GoogleFonts.roboto(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: accentColor,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          TextFormField(
-                            controller: _confirmPasswordController,
-                            obscureText: _obscureConfirm,
-                            decoration: InputDecoration(
-                              prefixIcon: const Icon(Icons.lock_clock_outlined, color: primaryColor),
-                              suffixIcon: IconButton(
-                                icon: Icon(_obscureConfirm ? Icons.visibility_off : Icons.visibility, color: primaryColor),
-                                onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide(color: primaryColor.withOpacity(0.2)),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(color: primaryColor, width: 2),
-                              ),
-                              errorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(color: Colors.redAccent),
-                              ),
-                              focusedErrorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(color: Colors.redAccent, width: 2),
-                              ),
-                            ),
-                            validator: (val) {
-                              if (val == null || val.isEmpty) return 'Konfirmasi password wajib diisi';
-                              if (val != _newPasswordController.text) return 'Konfirmasi password tidak cocok';
-                              return null;
-                            },
-                            style: GoogleFonts.roboto(fontSize: 14),
-                          ),
-                        ],
+                    // Kata Sandi Lama
+                    Text(
+                      'Kata Sandi Lama',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: _textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: _oldPasswordController,
+                      obscureText: _obscureOld,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14,
+                        color: _textPrimary,
+                      ),
+                      decoration: _passwordDecoration(
+                        prefixIcon: Icons.lock_outline_rounded,
+                        hint: 'Masukkan kata sandi saat ini',
+                        obscure: _obscureOld,
+                        onToggle: () =>
+                            setState(() => _obscureOld = !_obscureOld),
+                      ),
+                      validator: (val) => val == null || val.isEmpty
+                          ? 'Kata sandi lama tidak boleh kosong'
+                          : null,
+                    ),
+                    const SizedBox(height: 18),
 
-                    // Change Button
-                    Container(
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF4AC1E0), Color(0xFF3CB9E0)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: primaryColor.withOpacity(0.3),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          )
-                        ],
+                    // Kata Sandi Baru
+                    Text(
+                      'Kata Sandi Baru',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: _textPrimary,
                       ),
-                      child: ElevatedButton(
-                        onPressed: _isLoading ? null : _handleSave,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.transparent,
-                          shadowColor: Colors.transparent,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: Text(
-                          'Ubah Password',
-                          style: GoogleFonts.roboto(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: _newPasswordController,
+                      obscureText: _obscureNew,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14,
+                        color: _textPrimary,
                       ),
+                      decoration: _passwordDecoration(
+                        prefixIcon: Icons.vpn_key_outlined,
+                        hint: 'Minimal 6 karakter',
+                        obscure: _obscureNew,
+                        onToggle: () =>
+                            setState(() => _obscureNew = !_obscureNew),
+                      ),
+                      validator: (val) {
+                        if (val == null || val.isEmpty) {
+                          return 'Kata sandi baru tidak boleh kosong';
+                        }
+                        if (val.length < 6) {
+                          return 'Kata sandi baru minimal 6 karakter';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 18),
+
+                    // Konfirmasi Kata Sandi Baru
+                    Text(
+                      'Konfirmasi Kata Sandi Baru',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: _textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: _confirmPasswordController,
+                      obscureText: _obscureConfirm,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14,
+                        color: _textPrimary,
+                      ),
+                      decoration: _passwordDecoration(
+                        prefixIcon: Icons.lock_reset_rounded,
+                        hint: 'Ulangi kata sandi baru',
+                        obscure: _obscureConfirm,
+                        onToggle: () =>
+                            setState(() => _obscureConfirm = !_obscureConfirm),
+                      ),
+                      validator: (val) {
+                        if (val == null || val.isEmpty) {
+                          return 'Konfirmasi kata sandi wajib diisi';
+                        }
+                        if (val != _newPasswordController.text) {
+                          return 'Konfirmasi kata sandi tidak cocok';
+                        }
+                        return null;
+                      },
                     ),
                   ],
                 ),
               ),
             ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+          decoration: const BoxDecoration(
+            color: _surfaceColor,
+            border: Border(
+              top: BorderSide(color: _borderColor, width: 1),
+            ),
+          ),
+          child: SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: ElevatedButton(
+              onPressed: _isLoading ? null : _handleSave,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _primaryColor,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: _primaryColor.withOpacity(0.55),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: Text(
+                'Simpan Kata Sandi',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

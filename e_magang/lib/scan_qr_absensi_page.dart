@@ -5,7 +5,7 @@ import 'api_service.dart';
 import 'notification_service.dart';
 
 class ScanQrAbsensiPage extends StatefulWidget {
-  final String? defaultTipe; // 'masuk' or 'pulang' or null for auto
+  final String? defaultTipe; // Dipertahankan untuk kompatibilitas, sistem berjalan otomatis
 
   const ScanQrAbsensiPage({super.key, this.defaultTipe});
 
@@ -13,21 +13,24 @@ class ScanQrAbsensiPage extends StatefulWidget {
   State<ScanQrAbsensiPage> createState() => _ScanQrAbsensiPageState();
 }
 
-class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTickerProviderStateMixin {
+class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage>
+    with SingleTickerProviderStateMixin {
   late MobileScannerController _scannerController;
   late AnimationController _animController;
   late Animation<double> _animation;
 
   bool _isProcessing = false;
   bool _isFlashOn = false;
-  String _tipeAbsen = 'auto'; // 'auto', 'masuk', 'pulang'
+  bool _isLoadingStatus = true;
+  Map<String, dynamic>? _absenHariIni;
+
+  static const Color _primaryColor = Color(0xFF0284C7);
+  static const Color _darkBg = Color(0xFF0F172A);
+  static const Color _successColor = Color(0xFF059669);
 
   @override
   void initState() {
     super.initState();
-    if (widget.defaultTipe != null) {
-      _tipeAbsen = widget.defaultTipe!;
-    }
 
     _scannerController = MobileScannerController(
       detectionSpeed: DetectionSpeed.noDuplicates,
@@ -43,6 +46,43 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
     _animation = Tween<double>(begin: 0.1, end: 0.9).animate(
       CurvedAnimation(parent: _animController, curve: Curves.easeInOut),
     );
+
+    _loadTodayStatus();
+  }
+
+  Future<void> _loadTodayStatus() async {
+    try {
+      final res = await ApiService.getAbsensi();
+      if (!mounted) return;
+      if (res['status'] == 'success' && res['data'] != null) {
+        setState(() {
+          _absenHariIni = res['data']['absen_hari_ini'];
+          _isLoadingStatus = false;
+        });
+      } else {
+        setState(() => _isLoadingStatus = false);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isLoadingStatus = false);
+      }
+    }
+  }
+
+  bool get _isAlreadyComplete =>
+      _absenHariIni != null &&
+      _absenHariIni!['jam_masuk'] != null &&
+      _absenHariIni!['jam_keluar'] != null;
+
+  bool get _isModePulang =>
+      _absenHariIni != null &&
+      _absenHariIni!['jam_masuk'] != null &&
+      _absenHariIni!['jam_keluar'] == null;
+
+  String _shortTime(dynamic raw) {
+    if (raw == null) return '--:--';
+    final s = raw.toString().trim();
+    return s.length >= 5 ? s.substring(0, 5) : s;
   }
 
   @override
@@ -53,7 +93,7 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
   }
 
   Future<void> _processScannedCode(String rawCode) async {
-    if (_isProcessing) return;
+    if (_isProcessing || _isAlreadyComplete) return;
 
     setState(() {
       _isProcessing = true;
@@ -63,7 +103,6 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
       await _scannerController.stop();
     } catch (_) {}
 
-    // Show loading dialog
     if (!mounted) return;
     showDialog(
       context: context,
@@ -76,31 +115,25 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.15),
-                  blurRadius: 20,
-                )
-              ],
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 const SizedBox(
-                  width: 24,
-                  height: 24,
+                  width: 22,
+                  height: 22,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.5,
-                    color: Color(0xFF10B981),
+                    color: _primaryColor,
                   ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 14),
                 Text(
                   'Memverifikasi QR Code...',
                   style: GoogleFonts.plusJakartaSans(
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
-                    color: const Color(0xFF0F172A),
+                    color: _darkBg,
                   ),
                 ),
               ],
@@ -110,13 +143,14 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
       ),
     );
 
+    // Selalu kirim tipe: null agar 100% deteksi otomatis oleh sistem
     final res = await ApiService.scanQrAbsensi(
       qrToken: rawCode,
-      tipe: _tipeAbsen == 'auto' ? null : _tipeAbsen,
+      tipe: null,
     );
 
     if (mounted) {
-      Navigator.of(context, rootNavigator: true).pop(); // Dismiss loading dialog
+      Navigator.of(context, rootNavigator: true).pop();
     }
 
     if (res['status'] == 'success') {
@@ -124,36 +158,46 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
         final isPulang = res['tipe'] == 'pulang';
         NotificationService.showInAppNotification(
           context,
-          title: isPulang ? 'Absensi Pulang Sukses! 🏠' : 'Absensi Masuk Sukses! 🎯',
+          title: isPulang ? 'Presensi Pulang Berhasil' : 'Presensi Masuk Berhasil',
           message: res['message'] ?? 'Presensi Anda telah berhasil dicatat.',
-          color: const Color(0xFF10B981),
-          icon: Icons.check_circle_rounded,
+          color: _successColor,
+          icon: Icons.check_circle_outline_rounded,
         );
 
         Navigator.pop(context, true);
       }
     } else {
-      // Error / Warning
       if (mounted) {
+        final isWarning =
+            res['status'] == 'warning' || res['status'] == 'info';
         showDialog(
           context: context,
           barrierDismissible: false,
           builder: (context) => AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            backgroundColor: Colors.white,
+            surfaceTintColor: Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             title: Row(
               children: [
                 Icon(
-                  res['status'] == 'warning' ? Icons.info_outline_rounded : Icons.error_outline_rounded,
-                  color: res['status'] == 'warning' ? Colors.orange : Colors.redAccent,
-                  size: 26,
+                  isWarning
+                      ? Icons.info_outline_rounded
+                      : Icons.error_outline_rounded,
+                  color: isWarning
+                      ? const Color(0xFFD97706)
+                      : const Color(0xFFDC2626),
+                  size: 24,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    res['status'] == 'warning' ? 'Perhatian' : 'Presensi Gagal',
+                    isWarning ? 'Informasi Presensi' : 'Presensi Gagal',
                     style: GoogleFonts.plusJakartaSans(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                      color: _darkBg,
                     ),
                   ),
                 ),
@@ -161,37 +205,50 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
             ),
             content: Text(
               res['message'] ?? 'Terjadi kesalahan saat memproses QR Code.',
-              style: GoogleFonts.plusJakartaSans(fontSize: 13, color: const Color(0xFF475569)),
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 13.5,
+                color: const Color(0xFF475569),
+                height: 1.45,
+              ),
             ),
             actions: [
               TextButton(
                 onPressed: () {
-                  Navigator.pop(context); // Close dialog
-                  setState(() {
-                    _isProcessing = false;
-                  });
-                  _scannerController.start();
-                },
-                child: Text(
-                  'Pindai Lagi',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontWeight: FontWeight.bold,
-                    color: const Color(0xFF10B981),
-                  ),
-                ),
-              ),
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context); // Close dialog
-                  Navigator.pop(context); // Exit scanner page
+                  Navigator.pop(context);
+                  Navigator.pop(context);
                 },
                 child: Text(
                   'Tutup',
                   style: GoogleFonts.plusJakartaSans(
-                    color: Colors.grey,
+                    color: const Color(0xFF64748B),
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
+              if (res['status'] != 'info')
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    setState(() {
+                      _isProcessing = false;
+                    });
+                    _scannerController.start();
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _primaryColor,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: Text(
+                    'Pindai Lagi',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
             ],
           ),
         );
@@ -201,9 +258,6 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
 
   @override
   Widget build(BuildContext context) {
-    const primaryColor = Color(0xFF10B981); // Emerald Green
-    const darkBg = Color(0xFF0F172A);
-
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
@@ -223,7 +277,7 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
             },
           ),
 
-          // 2. Futuristic Overlay & Dark Mask
+          // 2. Overlay & Dark Mask
           Positioned.fill(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -254,7 +308,7 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
                             child: Container(
                               decoration: BoxDecoration(
                                 color: Colors.black,
-                                borderRadius: BorderRadius.circular(24),
+                                borderRadius: BorderRadius.circular(20),
                               ),
                             ),
                           ),
@@ -262,7 +316,7 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
                       ),
                     ),
 
-                    // Target Scanning Frame (Modern Corners)
+                    // Target Scanning Frame
                     Positioned(
                       left: left,
                       top: top,
@@ -270,47 +324,38 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
                       height: scanSize,
                       child: Container(
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: primaryColor.withOpacity(0.4),
-                            width: 2,
+                            color: _primaryColor.withOpacity(0.45),
+                            width: 1.5,
                           ),
                         ),
                         child: Stack(
                           children: [
-                            // 4 Corner Brackets
-                            ..._buildCorners(primaryColor),
-
-                            // Animated Laser Line
-                            AnimatedBuilder(
-                              animation: _animation,
-                              builder: (context, child) {
-                                return Positioned(
-                                  top: scanSize * _animation.value,
-                                  left: 12,
-                                  right: 12,
-                                  child: Container(
-                                    height: 3,
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          primaryColor.withOpacity(0.1),
-                                          primaryColor,
-                                          primaryColor.withOpacity(0.1),
-                                        ],
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: primaryColor.withOpacity(0.8),
-                                          blurRadius: 8,
-                                          spreadRadius: 2,
+                            ..._buildCorners(_primaryColor),
+                            if (!_isAlreadyComplete)
+                              AnimatedBuilder(
+                                animation: _animation,
+                                builder: (context, child) {
+                                  return Positioned(
+                                    top: scanSize * _animation.value,
+                                    left: 12,
+                                    right: 12,
+                                    child: Container(
+                                      height: 2.5,
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          colors: [
+                                            _primaryColor.withOpacity(0.05),
+                                            _primaryColor,
+                                            _primaryColor.withOpacity(0.05),
+                                          ],
                                         ),
-                                      ],
+                                      ),
                                     ),
-                                  ),
-                                );
-                              },
-                            ),
+                                  );
+                                },
+                              ),
                           ],
                         ),
                       ),
@@ -318,7 +363,7 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
 
                     // Instructions Above Frame
                     Positioned(
-                      top: top - 70,
+                      top: top - 66,
                       left: 20,
                       right: 20,
                       child: Column(
@@ -328,15 +373,13 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
                             style: GoogleFonts.plusJakartaSans(
                               color: Colors.white,
                               fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              shadows: [
-                                const Shadow(color: Colors.black, blurRadius: 10),
-                              ],
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Arahkan kamera tepat ke layar monitor admin',
+                            'Arahkan kamera ke QR Code pada layar presensi kantor',
+                            textAlign: TextAlign.center,
                             style: GoogleFonts.plusJakartaSans(
                               color: Colors.white.withOpacity(0.8),
                               fontSize: 12,
@@ -346,26 +389,12 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
                       ),
                     ),
 
-                    // Selector Tipe Presensi (Auto / Masuk / Pulang) Below Frame
+                    // Indikator Status Otomatis (Menggantikan 3 tombol manual)
                     Positioned(
-                      top: top + scanSize + 30,
+                      top: top + scanSize + 28,
                       left: 24,
                       right: 24,
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: darkBg.withOpacity(0.85),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Colors.white.withOpacity(0.1)),
-                        ),
-                        child: Row(
-                          children: [
-                            _buildTipeOption('auto', 'Otomatis ✨'),
-                            _buildTipeOption('masuk', 'Masuk 💼'),
-                            _buildTipeOption('pulang', 'Pulang 🏠'),
-                          ],
-                        ),
-                      ),
+                      child: _buildAutoStatusIndicator(),
                     ),
                   ],
                 );
@@ -388,12 +417,15 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
                         color: Colors.black.withOpacity(0.5),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+                      child: const Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: Colors.white,
+                        size: 19,
+                      ),
                     ),
                   ),
                   Row(
                     children: [
-                      // Torch Toggle
                       IconButton(
                         onPressed: () {
                           _scannerController.toggleTorch();
@@ -408,14 +440,15 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
-                            _isFlashOn ? Icons.flash_on_rounded : Icons.flash_off_rounded,
+                            _isFlashOn
+                                ? Icons.flash_on_rounded
+                                : Icons.flash_off_rounded,
                             color: _isFlashOn ? Colors.amber : Colors.white,
                             size: 20,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      // Camera Switch
+                      const SizedBox(width: 6),
                       IconButton(
                         onPressed: () => _scannerController.switchCamera(),
                         icon: Container(
@@ -424,7 +457,11 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
                             color: Colors.black.withOpacity(0.5),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.cameraswitch_rounded, color: Colors.white, size: 20),
+                          child: const Icon(
+                            Icons.cameraswitch_outlined,
+                            color: Colors.white,
+                            size: 20,
+                          ),
                         ),
                       ),
                     ],
@@ -438,31 +475,73 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
     );
   }
 
-  Widget _buildTipeOption(String key, String label) {
-    final isSelected = _tipeAbsen == key;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () {
-          setState(() {
-            _tipeAbsen = key;
-          });
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFF10B981) : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
+  Widget _buildAutoStatusIndicator() {
+    IconData icon = Icons.login_rounded;
+    Color accent = _primaryColor;
+    String title = 'Mode Otomatis: Presensi Masuk';
+    String subtitle = 'Sistem otomatis mencatat jam masuk saat QR dipindai';
+
+    if (_isLoadingStatus) {
+      title = 'Memeriksa status presensi...';
+      subtitle = 'Mohon tunggu sebentar';
+    } else if (_isAlreadyComplete) {
+      icon = Icons.check_circle_outline_rounded;
+      accent = _successColor;
+      title = 'Presensi Hari Ini Lengkap';
+      subtitle =
+          'Masuk ${_shortTime(_absenHariIni?['jam_masuk'])} • Pulang ${_shortTime(_absenHariIni?['jam_keluar'])} WIB';
+    } else if (_isModePulang) {
+      icon = Icons.logout_rounded;
+      accent = _primaryColor;
+      title = 'Mode Otomatis: Presensi Pulang';
+      subtitle =
+          'Jam masuk tercatat pukul ${_shortTime(_absenHariIni?['jam_masuk'])} WIB';
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: _darkBg.withOpacity(0.88),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withOpacity(0.14)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: accent.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            alignment: Alignment.center,
+            child: Icon(icon, color: Colors.white, size: 20),
           ),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
-              color: isSelected ? Colors.white : Colors.white70,
-              fontSize: 12,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: Colors.white.withOpacity(0.75),
+                    fontSize: 11.5,
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -473,7 +552,6 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
     const double radius = 16;
 
     return [
-      // Top Left
       Positioned(
         top: 0,
         left: 0,
@@ -482,7 +560,8 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
           height: thickness,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: const BorderRadius.only(topLeft: Radius.circular(radius)),
+            borderRadius:
+                const BorderRadius.only(topLeft: Radius.circular(radius)),
           ),
         ),
       ),
@@ -494,12 +573,11 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
           height: length,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: const BorderRadius.only(topLeft: Radius.circular(radius)),
+            borderRadius:
+                const BorderRadius.only(topLeft: Radius.circular(radius)),
           ),
         ),
       ),
-
-      // Top Right
       Positioned(
         top: 0,
         right: 0,
@@ -508,7 +586,8 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
           height: thickness,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: const BorderRadius.only(topRight: Radius.circular(radius)),
+            borderRadius:
+                const BorderRadius.only(topRight: Radius.circular(radius)),
           ),
         ),
       ),
@@ -520,12 +599,11 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
           height: length,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: const BorderRadius.only(topRight: Radius.circular(radius)),
+            borderRadius:
+                const BorderRadius.only(topRight: Radius.circular(radius)),
           ),
         ),
       ),
-
-      // Bottom Left
       Positioned(
         bottom: 0,
         left: 0,
@@ -534,7 +612,8 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
           height: thickness,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(radius)),
+            borderRadius:
+                const BorderRadius.only(bottomLeft: Radius.circular(radius)),
           ),
         ),
       ),
@@ -546,12 +625,11 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
           height: length,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(radius)),
+            borderRadius:
+                const BorderRadius.only(bottomLeft: Radius.circular(radius)),
           ),
         ),
       ),
-
-      // Bottom Right
       Positioned(
         bottom: 0,
         right: 0,
@@ -560,7 +638,8 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
           height: thickness,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: const BorderRadius.only(bottomRight: Radius.circular(radius)),
+            borderRadius:
+                const BorderRadius.only(bottomRight: Radius.circular(radius)),
           ),
         ),
       ),
@@ -572,7 +651,8 @@ class _ScanQrAbsensiPageState extends State<ScanQrAbsensiPage> with SingleTicker
           height: length,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: const BorderRadius.only(bottomRight: Radius.circular(radius)),
+            borderRadius:
+                const BorderRadius.only(bottomRight: Radius.circular(radius)),
           ),
         ),
       ),

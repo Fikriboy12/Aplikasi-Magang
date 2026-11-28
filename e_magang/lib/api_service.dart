@@ -7,7 +7,7 @@ import 'package:http_parser/http_parser.dart';
 
 class ApiService {
   // Ubah ke IP lokal Anda jika menggunakan device fisik
-  static const String baseUrl = 'http://192.168.43.101:8000/api';
+  static const String baseUrl = 'http://127.0.0.1:8000/api';
 
   // Helper untuk mendapatkan URL dasar server (tanpa /api)
   static String getServerBase() {
@@ -491,6 +491,296 @@ class ApiService {
       return json.decode(response.body);
     } catch (e) {
       return {'status': 'error', 'message': 'Gagal mengubah password: $e'};
+    }
+  }
+
+  // =========================================================
+  // PEMBIMBING LAPANGAN API
+  // =========================================================
+
+  static Future<Map<String, dynamic>> getPembimbingLapanganDashboard() async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl/pembimbing-lapangan/dashboard'),
+        headers: headers,
+      );
+      return json.decode(response.body);
+    } catch (e) {
+      return {'status': 'error', 'message': 'Gagal mengambil data dashboard: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> getPembimbingLapanganSiswa() async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl/pembimbing-lapangan/siswa'),
+        headers: headers,
+      );
+      return json.decode(response.body);
+    } catch (e) {
+      return {'status': 'error', 'message': 'Gagal mengambil data siswa: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> getPembimbingLapanganIzin() async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl/pembimbing-lapangan/izin'),
+        headers: headers,
+      );
+      return json.decode(response.body);
+    } catch (e) {
+      return {'status': 'error', 'message': 'Gagal mengambil data izin: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> approveIzinLapangan(int id) async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.post(
+        Uri.parse('$baseUrl/pembimbing-lapangan/izin/$id/approve'),
+        headers: headers,
+      );
+      return json.decode(response.body);
+    } catch (e) {
+      return {'status': 'error', 'message': 'Gagal menyetujui izin: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> rejectIzinLapangan(
+      int id, String alasan) async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.post(
+        Uri.parse('$baseUrl/pembimbing-lapangan/izin/$id/reject'),
+        headers: headers,
+        body: json.encode({
+          'alasan': alasan,
+          'keterangan_penolakan': alasan,
+        }),
+      );
+      return json.decode(response.body);
+    } catch (e) {
+      return {'status': 'error', 'message': 'Gagal menolak izin: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> getPembimbingLapanganLaporan() async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl/pembimbing-lapangan/laporan'),
+        headers: headers,
+      );
+      return json.decode(response.body);
+    } catch (e) {
+      return {'status': 'error', 'message': 'Gagal mengambil data laporan: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> getPembimbingLapanganQrToken() async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl/pembimbing-lapangan/qr-token'),
+        headers: headers,
+      );
+      return json.decode(response.body);
+    } catch (e) {
+      return {'status': 'error', 'message': 'Gagal memuat QR Presensi: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> getPembimbingLapanganAbsensi() async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl/pembimbing-lapangan/absensi'),
+        headers: headers,
+      );
+      return json.decode(response.body);
+    } catch (e) {
+      return {'status': 'error', 'message': 'Gagal mengambil rekap absensi: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> approveSertifikatLapangan(int id) async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.post(
+        Uri.parse('$baseUrl/pembimbing-lapangan/sertifikat/$id/approve'),
+        headers: headers,
+      );
+      return json.decode(response.body);
+    } catch (e) {
+      return {'status': 'error', 'message': 'Gagal menyetujui sertifikat: $e'};
+    }
+  }
+
+  // =========================================================
+  // ORANG TUA API
+  // =========================================================
+
+  static Future<Map<String, dynamic>> getOrangTuaDashboard() async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl/orang-tua/dashboard'),
+        headers: headers,
+      );
+      return json.decode(response.body);
+    } catch (e) {
+      return {'status': 'error', 'message': 'Gagal mengambil data dashboard: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> getOrangTuaAbsensi() async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl/orang-tua/absensi'),
+        headers: headers,
+      );
+      return json.decode(response.body);
+    } catch (e) {
+      return {'status': 'error', 'message': 'Gagal mengambil absensi anak: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> getOrangTuaLaporan() async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl/orang-tua/laporan'),
+        headers: headers,
+      );
+      return json.decode(response.body);
+    } catch (e) {
+      return {'status': 'error', 'message': 'Gagal mengambil laporan anak: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> getOrangTuaProfilAnak() async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl/orang-tua/profil-anak'),
+        headers: headers,
+      );
+      return json.decode(response.body);
+    } catch (e) {
+      return {'status': 'error', 'message': 'Gagal mengambil profil anak: $e'};
+    }
+  }
+
+  // =========================================================
+  // SISWA - AJUKAN IZIN / SAKIT API
+  // =========================================================
+
+  static Future<Map<String, dynamic>> ajukanIzin({
+    required String status,
+    required String keterangan,
+    required String filePath,
+    Uint8List? fileBytes,
+    String? fileName,
+  }) async {
+    try {
+      final token = await getToken();
+      final uri = Uri.parse('$baseUrl/absensi/izin');
+      final request = http.MultipartRequest('POST', uri);
+      request.headers['Authorization'] = 'Bearer $token';
+      request.headers['Accept'] = 'application/json';
+      request.fields['status'] = status;
+      request.fields['keterangan'] = keterangan;
+
+      if (fileBytes != null && fileName != null) {
+        final ext = fileName.split('.').last.toLowerCase();
+        final mime = ext == 'pdf' ? 'application/pdf' : 'image/$ext';
+        final parts = mime.split('/');
+        request.files.add(http.MultipartFile.fromBytes(
+          'foto_bukti',
+          fileBytes,
+          filename: fileName,
+          contentType: MediaType(parts[0], parts[1]),
+        ));
+      } else if (filePath.isNotEmpty) {
+        request.files.add(await http.MultipartFile.fromPath(
+          'foto_bukti',
+          filePath,
+        ));
+      }
+
+      final streamedResponse = await request.send();
+      final response = await http.Response.fromStream(streamedResponse);
+      return json.decode(response.body);
+    } catch (e) {
+      return {'status': 'error', 'message': 'Gagal mengajukan izin: $e'};
+    }
+  }
+
+  // =========================================================
+  // CHAT API (SISWA <-> PEMBIMBING LAPANGAN)
+  // =========================================================
+
+  static Future<Map<String, dynamic>> getPembimbingLapanganChatContacts() async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl/pembimbing-lapangan/chat-contacts'),
+        headers: headers,
+      );
+      return json.decode(response.body);
+    } catch (e) {
+      return {'status': 'error', 'message': 'Gagal memuat kontak chat: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> getSiswaMentor() async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl/chat/mentor'),
+        headers: headers,
+      );
+      return json.decode(response.body);
+    } catch (e) {
+      return {'status': 'error', 'message': 'Gagal memuat data pembimbing lapangan: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> getChatMessages(int partnerId) async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl/chat/messages/$partnerId'),
+        headers: headers,
+      );
+      return json.decode(response.body);
+    } catch (e) {
+      return {'status': 'error', 'message': 'Gagal memuat pesan: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> sendChatMessage({
+    required int receiverId,
+    required String message,
+  }) async {
+    try {
+      final headers = await _getHeaders();
+      final response = await http.post(
+        Uri.parse('$baseUrl/chat/send'),
+        headers: headers,
+        body: json.encode({
+          'receiver_id': receiverId,
+          'message': message,
+        }),
+      );
+      return json.decode(response.body);
+    } catch (e) {
+      return {'status': 'error', 'message': 'Gagal mengirim pesan: $e'};
     }
   }
 }

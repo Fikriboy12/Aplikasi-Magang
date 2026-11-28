@@ -37,6 +37,37 @@ class NotificationModel {
 
 class NotificationService {
   static const String _storageKey = 'local_notifications';
+  static const String _dailyReminderKey = 'last_daily_report_reminder_date';
+
+  // Pengingat Harian Laporan Siswa (muncul 1x per hari jika belum isi laporan hari ini)
+  static Future<bool> checkAndTriggerDailyReportReminder(
+    BuildContext context, {
+    required bool hasSubmittedToday,
+    required bool isInternshipActive,
+  }) async {
+    if (!isInternshipActive || hasSubmittedToday) return false;
+
+    final now = DateTime.now();
+    final todayStr =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+
+    final prefs = await SharedPreferences.getInstance();
+    final lastShownDate = prefs.getString(_dailyReminderKey);
+    if (lastShownDate == todayStr) return false;
+
+    await prefs.setString(_dailyReminderKey, todayStr);
+
+    if (!context.mounted) return true;
+    showInAppNotification(
+      context,
+      title: 'Pengingat Laporan Harian',
+      message:
+          'Anda belum mengisi laporan kegiatan hari ini. Yuk dokumentasikan kegiatan magang Anda sebelum pulang.',
+      icon: Icons.edit_note_rounded,
+      color: const Color(0xFF0284C7),
+    );
+    return true;
+  }
 
   // 1. Tambah Notifikasi Baru (Disimpan lokal)
   static Future<void> addNotification(String title, String message) async {
@@ -110,7 +141,7 @@ class NotificationService {
     required String title,
     required String message,
     IconData icon = Icons.notifications_active_rounded,
-    Color color = const Color(0xFF3CB9E0),
+    Color color = const Color(0xFF0284C7),
   }) {
     // Tambah ke storage dulu agar tercatat di list
     addNotification(title, message);

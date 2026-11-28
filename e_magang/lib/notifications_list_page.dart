@@ -14,6 +14,17 @@ class _NotificationsListPageState extends State<NotificationsListPage> {
   List<NotificationModel> _notifications = [];
   bool _isLoading = true;
 
+  // Astro Net Design Tokens
+  static const Color _primaryColor = Color(0xFF0284C7);
+  static const Color _bgColor = Color(0xFFF8FAFC);
+  static const Color _surfaceColor = Color(0xFFFFFFFF);
+  static const Color _softTint = Color(0xFFF0F9FF);
+  static const Color _borderColor = Color(0xFFE2E8F0);
+  static const Color _dividerColor = Color(0xFFF1F5F9);
+  static const Color _textPrimary = Color(0xFF0F172A);
+  static const Color _textSecondary = Color(0xFF64748B);
+  static const Color _dangerColor = Color(0xFFDC2626);
+
   @override
   void initState() {
     super.initState();
@@ -37,21 +48,56 @@ class _NotificationsListPageState extends State<NotificationsListPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Hapus Notifikasi', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold)),
-        content: Text('Apakah Anda yakin ingin menghapus semua histori notifikasi?', style: GoogleFonts.plusJakartaSans()),
+        backgroundColor: _surfaceColor,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: _borderColor),
+        ),
+        title: Text(
+          'Hapus Notifikasi',
+          style: GoogleFonts.plusJakartaSans(
+            fontWeight: FontWeight.w700,
+            fontSize: 16,
+            color: _textPrimary,
+          ),
+        ),
+        content: Text(
+          'Apakah Anda yakin ingin menghapus semua riwayat notifikasi?',
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 13.5,
+            color: _textSecondary,
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Batal', style: GoogleFonts.plusJakartaSans(color: Colors.grey, fontWeight: FontWeight.w600)),
+            child: Text(
+              'Batal',
+              style: GoogleFonts.plusJakartaSans(
+                color: _textSecondary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
-          TextButton(
+          ElevatedButton(
             onPressed: () async {
               Navigator.pop(context);
               await NotificationService.clearAll();
               _loadNotifications();
             },
-            child: Text('Hapus Semua', style: GoogleFonts.plusJakartaSans(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _dangerColor,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: Text(
+              'Hapus Semua',
+              style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
@@ -77,148 +123,166 @@ class _NotificationsListPageState extends State<NotificationsListPage> {
 
   @override
   Widget build(BuildContext context) {
-    const primaryColor = Color(0xFF3CB9E0);
-    const accentColor = Color(0xFF0F172A);
-    const lightGrey = Color(0xFFF0F9FF);
-
     return Scaffold(
-      backgroundColor: lightGrey,
+      backgroundColor: _bgColor,
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: Colors.white,
+        backgroundColor: _surfaceColor,
+        surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: primaryColor),
+          icon: const Icon(Icons.arrow_back_rounded, color: _textPrimary),
           onPressed: () => Navigator.pop(context, true),
         ),
         title: Text(
           'Notifikasi',
           style: GoogleFonts.plusJakartaSans(
-            fontWeight: FontWeight.bold,
-            color: accentColor,
-            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: _textPrimary,
+            fontSize: 17,
           ),
         ),
         actions: [
           if (_notifications.isNotEmpty)
             IconButton(
-              icon: const Icon(Icons.delete_sweep_rounded, color: Colors.redAccent, size: 26),
+              icon: const Icon(
+                Icons.delete_outline_rounded,
+                color: _dangerColor,
+                size: 22,
+              ),
               tooltip: 'Hapus Semua',
               onPressed: _clearAllNotifications,
-            )
+            ),
+          const SizedBox(width: 4),
         ],
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, thickness: 1, color: _borderColor),
+        ),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(primaryColor)))
+          ? const Center(
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                valueColor: AlwaysStoppedAnimation<Color>(_primaryColor),
+              ),
+            )
           : _notifications.isEmpty
-              ? _buildEmptyState(primaryColor)
-              : ListView.separated(
-                  padding: const EdgeInsets.all(20),
-                  itemCount: _notifications.length,
-                  separatorBuilder: (context, index) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final item = _notifications[index];
-                    return Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: primaryColor.withOpacity(0.12)),
-                        boxShadow: [
-                          BoxShadow(
-                            color: primaryColor.withOpacity(0.02),
-                            blurRadius: 10,
-                          )
-                        ],
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Status Dot
-                          Container(
-                            margin: const EdgeInsets.only(top: 4),
-                            width: 8,
-                            height: 8,
-                            decoration: const BoxDecoration(
-                              color: primaryColor,
-                              shape: BoxShape.circle,
+              ? _buildEmptyState()
+              : Container(
+                  color: _surfaceColor,
+                  child: ListView.separated(
+                    itemCount: _notifications.length,
+                    separatorBuilder: (context, index) => const Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: _dividerColor,
+                      indent: 64,
+                    ),
+                    itemBuilder: (context, index) {
+                      final item = _notifications[index];
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 18, vertical: 14),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 36,
+                              height: 36,
+                              decoration: const BoxDecoration(
+                                color: _softTint,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.notifications_none_rounded,
+                                color: _primaryColor,
+                                size: 19,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-
-                          // Text Content
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  item.title,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 14,
-                                    color: accentColor,
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.title,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13.5,
+                                      color: _textPrimary,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  item.message,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 12,
-                                    color: const Color(0xFF475569),
-                                    height: 1.4,
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    item.message,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 12.5,
+                                      color: _textSecondary,
+                                      height: 1.45,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  _formatTime(item.timestamp),
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 10,
-                                    color: const Color(0xFF94A3B8),
-                                    fontWeight: FontWeight.bold,
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    _formatTime(item.timestamp),
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 11,
+                                      color: const Color(0xFF94A3B8),
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                          ],
+                        ),
+                      );
+                    },
+                  ),
                 ),
     );
   }
 
-  Widget _buildEmptyState(Color primaryColor) {
+  Widget _buildEmptyState() {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: primaryColor.withOpacity(0.1),
-              shape: BoxShape.circle,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 72,
+              height: 72,
+              decoration: const BoxDecoration(
+                color: Color(0xFFF1F5F9),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.notifications_none_rounded,
+                size: 34,
+                color: _textSecondary,
+              ),
             ),
-            child: Icon(Icons.notifications_off_rounded, size: 64, color: primaryColor.withOpacity(0.6)),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            'Tidak Ada Notifikasi',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF475569),
+            const SizedBox(height: 16),
+            Text(
+              'Belum ada notifikasi',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: _textPrimary,
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Semua pemberitahuan aktivitas Anda akan muncul di sini.',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 12,
-              color: const Color(0xFF94A3B8),
+            const SizedBox(height: 6),
+            Text(
+              'Semua pemberitahuan aktivitas magang Anda akan muncul di sini.',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 13,
+                color: _textSecondary,
+                height: 1.45,
+              ),
+              textAlign: TextAlign.center,
             ),
-            textAlign: TextAlign.center,
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
